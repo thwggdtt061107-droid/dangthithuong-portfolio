@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Portfolio - Đặng Thị Thương</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Dancing+Script:wght@600;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy-deep: #051636;
+      --navy-mid: #0a224d;
+      --gold: #facc15;
+      --gold-warm: #f5b942;
+      --cream: #faf5e4;
+      --cream-dark: #f2e8cc;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: radial-gradient(circle at 80% 15%, #0f3068 0%, #061838 55%, #030e24 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .font-script {
+      font-family: 'Dancing Script', cursive;
+    }
+
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float {
+      animation: float 4.5s ease-in-out infinite;
+    }
+
+    .cream-panel {
+      background: var(--cream);
+      color: #1e293b;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .nav-btn {
+      color: #cbd5e1;
+      transition: all 0.2s ease;
+    }
+    .nav-btn svg {
+      color: var(--gold);
+      transition: transform 0.2s ease;
+    }
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+    }
+    .nav-btn.active {
+      background: rgba(250, 204, 21, 0.14);
+      color: var(--gold);
+      font-weight: 600;
+      border-left: 3px solid var(--gold);
+    }
+
+    .tab-btn.active {
+      background: var(--gold);
+      color: #061838;
+      font-weight: 700;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.35s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="flex flex-col md:flex-row relative">
+
+  <canvas id="starfield"></canvas>
+
+  <!-- SIDEBAR BÊN TRÁI -->
+  <aside class="w-full md:w-64 bg-[#04122d]/95 backdrop-blur-md border-b md:border-b-0 md:border-r border-amber-300/15 flex flex-col justify-between p-5 md:sticky md:top-0 md:h-screen shrink-0 z-20">
+    <div>
+      <!-- Header Sidebar -->
+      <div class="pb-5 border-b border-amber-300/15">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-amber-400/15 border border-amber-300/40 flex items-center justify-center text-amber-300 font-display font-bold text-sm shrink-0">
+            ĐT
+          </div>
+          <div>
+            <h2 class="font-display font-semibold text-amber-300 text-base leading-tight">Đặng Thị Thương</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">K57 • ĐHQGHN</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu điều hướng với icon SVG nét mảnh đồng bộ -->
+      <nav class="mt-6 space-y-1.5">
+        <button onclick="switchSection('overview')" id="nav-overview" class="nav-btn active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-r-lg text-sm text-left">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+          </svg>
+          Giới thiệu & Tổng quan
+        </button>
+
+        <button onclick="switchSection('assignments')" id="nav-assignments" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-r-lg text-sm text-left">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+          Bài tập / Dự án
+        </button>
+
+        <button onclick="switchSection('evidence')" id="nav-evidence" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-r-lg text-sm text-left">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+          </svg>
+          Bảng Minh chứng
+        </button>
+
+        <button onclick="switchSection('rubric')" id="nav-rubric" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-r-lg text-sm text-left">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          Rubric / Đánh giá
+        </button>
+
+        <button onclick="switchSection('reflection')" id="nav-reflection" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-r-lg text-sm text-left">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+          </svg>
+          Reflection
+        </button>
+      </nav>
+    </div>
+
+    <!-- Chữ ký Le Petit Prince ở cuối Sidebar -->
+    <div class="mt-8 pt-4 border-t border-amber-300/15 space-y-3">
+      <div class="text-center py-2">
+        <p class="font-script text-2xl text-amber-300 leading-none">le petit</p>
+        <p class="font-script text-2xl text-amber-300/90 leading-none -mt-1">Prince</p>
+      </div>
+      <div class="text-[11px] text-slate-400 leading-relaxed">
+        <p>Môn: Nhập môn CNS & AI</p>
+        <p>Năm học: 2026 - 2027</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- KHU VỰC NỘI DUNG CHÍNH -->
+  <main class="flex-1 p-6 md:p-12 max-w-5xl mx-auto w-full relative z-10">
+
+    <!-- 1. GIỚI THIỆU & TỔNG QUAN -->
+    <section id="section-overview" class="fade-in space-y-12">
+      <!-- Hero Banner -->
+      <div class="flex flex-col md:flex-row items-center justify-between gap-8 pt-2">
+        <div class="flex-1 space-y-4">
+          <h1 class="font-display text-5xl md:text-6xl font-bold text-amber-300 leading-[1.08] tracking-tight">
+            Digital<br>Portfolio
+          </h1>
+          <p class="font-display text-xl md:text-2xl text-sky-300 font-medium">
+            Đặng Thị Thương
+          </p>
+          <div class="text-xs md:text-sm text-slate-300 space-y-1">
+            <p><span class="text-slate-400">Trường:</span> Khoa Học Tự Nhiên - ĐHQGHN</p>
+            <p><span class="text-slate-400">Ngành:</span> Công nghệ sinh học</p>
+          </div>
+          <p class="text-sm text-slate-300 max-w-md border-l-2 border-amber-300/60 pl-4 leading-relaxed">
+            Portfolio học tập ghi lại quá trình khám phá ứng dụng công nghệ số và AI trong việc tổ chức tài liệu, tìm kiếm thông tin, trình bày sản phẩm học thuật.
+          </p>
+        </div>
+
+        <!-- Khung ảnh Hoàng tử bé (thay file hoang-tu-be.png vào cùng thư mục nếu muốn dùng ảnh 3D giống mẫu) -->
+        <div class="w-56 md:w-64 shrink-0 flex justify-center animate-float">
+          <img src="hoang-tu-be.png" alt="Hoàng tử bé" class="w-56 h-auto drop-shadow-[0_12px_30px_rgba(250,204,21,0.28)]"
+               onerror="this.style.display='none'; document.getElementById('prince-fallback').classList.remove('hidden');" />
+          <div id="prince-fallback" class="hidden w-52 h-52 rounded-full border border-amber-300/30 bg-amber-300/5 flex flex-col items-center justify-center text-center p-5">
+            <svg class="w-20 h-20 text-amber-300 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/>
+            </svg>
+            <p class="text-[11px] text-amber-200/80">Lưu ảnh Hoàng tử bé tên<br><code>hoang-tu-be.png</code> cạnh file này</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Cột thông tin: Education / Digital learning / Thông tin cá nhân -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6 border-t border-amber-300/15">
+        <div class="space-y-2.5">
+          <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+          <h3 class="font-display font-semibold text-white text-base">Education</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            <strong>Họ tên:</strong> Đặng Thị Thương<br>
+            <strong>Trường:</strong> Khoa Học Tự Nhiên - ĐHQGHN<br>
+            <strong>Ngành:</strong> Công nghệ sinh học<br>
+            <strong>Sở thích:</strong> đọc sách, vẽ tranh, du lịch
+          </p>
+        </div>
+
+        <div class="space-y-2.5">
+          <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+          </svg>
+          <h3 class="font-display font-semibold text-white text-base">Digital learning</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Công nghệ số và AI được dùng để tổ chức tài liệu, tra cứu học thuật từ NCBI/PubMed, trình bày sản phẩm và học tập có trách nhiệm.
+          </p>
+        </div>
+
+        <div class="flex items-start justify-between gap-4">
+          <div class="space-y-2">
+            <h3 class="font-display font-semibold text-sky-300 text-base">Kỹ năng trọng tâm</h3>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <span class="px-2.5 py-1 rounded-md border border-slate-500/60 text-xs text-slate-200">CRISPR/Cas9</span>
+              <span class="px-2.5 py-1 rounded-md border border-slate-500/60 text-xs text-slate-200">NCBI / PubMed</span>
+              <span class="px-2.5 py-1 rounded-md border border-slate-500/60 text-xs text-slate-200">Prompt AI</span>
+              <span class="px-2.5 py-1 rounded-md border border-slate-500/60 text-xs text-slate-200">Trello & Docs</span>
+            </div>
+          </div>
+          <!-- Khung ảnh Con cáo (lưu file con-cao.png cạnh index.html) -->
+          <img src="con-cao.png" alt="Con cáo" class="w-16 h-16 object-contain shrink-0" onerror="this.style.display='none';" />
+        </div>
+      </div>
+
+      <!-- LEARNING MAP CHUẨN 2 CỘT NHƯ MẪU -->
+      <div class="pt-4">
+        <div class="flex items-center gap-3 mb-6">
+          <h2 class="font-display text-4xl font-bold text-amber-300">Learning Map</h2>
+          <svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/>
+          </svg>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-2" id="learning-map-grid"></div>
+      </div>
+    </section>
+
+    <!-- 2. BÀI TẬP / DỰ ÁN -->
+    <section id="section-assignments" class="hidden fade-in space-y-6">
+      <div class="flex items-center gap-3">
+        <h2 class="font-display text-4xl font-bold text-amber-300">Class Assignments</h2>
+        <svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/>
+        </svg>
+      </div>
+
+      <div id="assignment-tabs" class="flex flex-wrap gap-2"></div>
+      <div id="assignment-content" class="cream-panel rounded-2xl p-6 md:p-8"></div>
+    </section>
+
+    <!-- 3. BẢNG MINH CHỨNG (MY EVIDENCE) -->
+    <section id="section-evidence" class="hidden fade-in space-y-6">
+      <div class="flex items-center gap-3">
+        <h2 class="font-display text-4xl font-bold text-amber-300">My Evidence</h2>
+        <svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/>
+        </svg>
+      </div>
+
+      <div class="cream-panel rounded-2xl overflow-hidden border border-amber-200/60">
+        <div class="px-5 py-3 bg-[#f2e8cc] text-xs text-slate-700 border-b border-amber-300/40">
+          Ghi chú: bấm vào nút báo cáo PDF để xem nhanh ngay trong cửa sổ bật lên.
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-[#0a224d] text-amber-300 text-xs font-semibold">
+              <tr>
+                <th class="px-5 py-3.5">Bài tập / Nhiệm vụ</th>
+                <th class="px-5 py-3.5">Mô tả & Mục tiêu</th>
+                <th class="px-5 py-3.5">Kỹ năng đạt được</th>
+                <th class="px-5 py-3.5 text-center">Báo cáo</th>
+                <th class="px-5 py-3.5 text-center">Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="evidence-tbody" class="divide-y divide-amber-200/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. RUBRIC / ĐÁNH GIÁ -->
+    <section id="section-rubric" class="hidden fade-in space-y-6">
+      <div class="flex items-center gap-3">
+        <h2 class="font-display text-4xl font-bold text-amber-300">Rubric & Đánh giá</h2>
+        <svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/>
+        </svg>
+      </div>
+
+      <div class="cream-panel rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-[#0a224d] text-amber-300 text-xs font-semibold">
+              <tr>
+                <th class="px-5 py-3.5">Tiêu chí</th>
+                <th class="px-5 py-3.5">Mức xuất sắc</th>
+                <th class="px-5 py-3.5 text-center">Trạng thái</th>
+                <th class="px-5 py-3.5">Minh chứng đã có</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-amber-200/70">
+              <tr>
+                <td class="px-5 py-4 font-semibold text-[#061838]">Cấu trúc & Thẩm mỹ</td>
+                <td class="px-5 py-4 text-slate-700">Bố cục gọn gàng, đồng nhất chủ đề Le Petit Prince, dễ tra cứu và điều hướng.</td>
+                <td class="px-5 py-4 text-center"><span class="inline-flex items-center gap-1 text-emerald-700 font-semibold text-xs">● Hoàn thành</span></td>
+                <td class="px-5 py-4 text-slate-700">Giao diện Portfolio hoàn chỉnh</td>
+              </tr>
+              <tr>
+                <td class="px-5 py-4 font-semibold text-[#061838]">Nội dung & Minh chứng</td>
+                <td class="px-5 py-4 text-slate-700">Đầy đủ 06 bài thực hành (Mục 1.4 → 6.4) kèm báo cáo PDF xem trực tiếp.</td>
+                <td class="px-5 py-4 text-center"><span class="inline-flex items-center gap-1 text-emerald-700 font-semibold text-xs">● Hoàn thành</span></td>
+                <td class="px-5 py-4 text-slate-700">portfolio/bai 1.pdf → bai 6.pdf</td>
+              </tr>
+              <tr>
+                <td class="px-5 py-4 font-semibold text-[#061838]">Phản tư & Đạo đức AI</td>
+                <td class="px-5 py-4 text-slate-700">Có bài viết reflection sâu sắc, bộ 7 nguyên tắc đạo đức AI và tuyên bố minh bạch.</td>
+                <td class="px-5 py-4 text-center"><span class="inline-flex items-center gap-1 text-emerald-700 font-semibold text-xs">● Hoàn thành</span></td>
+                <td class="px-5 py-4 text-slate-700">Bài 06 & Mục Reflection</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. REFLECTION -->
+    <section id="section-reflection" class="hidden fade-in space-y-8">
+      <div class="flex items-center gap-3">
+        <h2 class="font-display text-4xl font-bold text-amber-300">Reflection</h2>
+        <svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/>
+        </svg>
+      </div>
+
+      <p class="text-slate-200 italic text-sm md:text-base max-w-2xl leading-relaxed border-l-2 border-amber-300/70 pl-4">
+        “Ban đầu em nghĩ portfolio chỉ là gom các bài đã làm rồi đưa lên một trang web. Nhưng khi bắt tay vào làm, em mới thấy nếu chỉ đưa file lên thì sản phẩm sẽ khá rời rạc và không thể hiện được quá trình học.”
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <div class="lg:col-span-2 space-y-6">
+          <div>
+            <h3 class="font-display font-semibold text-white text-base mb-2">Những gì đã học được</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Qua sáu bài thực hành, mình rèn được nền tảng kỹ năng số thiết thực: quản lý tệp và thư mục khoa học, tìm kiếm và đánh giá nguồn học thuật uy tín trên NCBI/PubMed, viết prompt theo vai trò và cấu trúc rõ ràng, phối hợp nhóm trực tuyến bằng Trello/Google Docs/Google Drive, kết hợp nhiều công cụ AI tạo sinh có chọn lọc và áp dụng bộ 7 nguyên tắc đạo đức khi dùng AI.
+            </p>
+          </div>
+
+          <div class="border-l-2 border-amber-300 pl-4 py-1">
+            <p class="font-display text-xl text-white font-semibold">
+              Việc làm portfolio bằng web giúp mình luyện thêm kỹ năng trình bày sản phẩm số.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
+            <div>
+              <h4 class="font-display font-semibold text-white text-sm mb-1.5">Khó khăn gặp phải</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Khó nhất là cô đọng quá trình thực hiện khá dài của sáu bài báo cáo thành từng đoạn súc tích mà vẫn giữ đúng chi tiết cốt lõi, đồng thời kiên nhẫn kiểm chứng nguồn gốc và biên tập lại khi làm việc với AI.
+              </p>
+            </div>
+            <div>
+              <h4 class="font-display font-semibold text-white text-sm mb-1.5">Kế hoạch hoàn thiện</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Trong các học kỳ tiếp theo tại ngành Công nghệ sinh học, mình sẽ tiếp tục dùng Portfolio này để lưu trữ báo cáo thí nghiệm, tiểu luận, trực quan hóa dữ liệu sinh học và luôn minh bạch nguồn tham khảo.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Khung Academic Integrity nền kem giống ảnh mẫu -->
+        <div class="cream-panel rounded-xl p-6 space-y-2.5 border border-amber-300/60">
+          <h3 class="font-script text-2xl font-bold text-amber-600">Academic integrity</h3>
+          <p class="text-xs text-slate-700 leading-relaxed">
+            Em có dùng AI để hỗ trợ viết code, gợi ý giao diện và rà soát bố cục. Tuy nhiên, em không dùng nguyên mọi thứ AI tạo ra. Toàn bộ nội dung, 06 báo cáo PDF minh chứng và phần phản tư đều do em tự thực hiện, kiểm chứng nguồn gốc và trích dẫn minh bạch theo chuẩn APA 7th.
+          </p>
+          <p class="text-[11px] font-semibold text-[#061838] pt-2 border-t border-amber-300/40">
+            Đặng Thị Thương • Công nghệ sinh học
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL XEM TRƯỚC PDF -->
+  <div id="pdf-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-[#faf5e4] text-[#061838] rounded-xl w-full max-w-4xl h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3 bg-[#061838] text-amber-300 flex items-center justify-between">
+        <h4 id="modal-title" class="font-semibold text-sm">Xem trước báo cáo</h4>
+        <div class="flex items-center gap-2">
+          <a id="modal-open-tab" href="#" target="_blank" class="px-3 py-1 rounded bg-amber-400/20 hover:bg-amber-400 hover:text-[#061838] text-xs font-semibold transition">Mở tab mới</a>
+          <button onclick="closeModal()" class="w-7 h-7 rounded bg-white/10 hover:bg-amber-400 hover:text-[#061838] transition font-bold text-xs">✕</button>
+        </div>
+      </div>
+      <div class="flex-1 bg-slate-100">
+        <iframe id="modal-iframe" src="" class="w-full h-full border-0"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Sao nền nhẹ tinh tế
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+    let width, height, stars = [];
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      stars = Array.from({ length: 90 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 1.4 + 0.3,
+        alpha: Math.random() * 0.7 + 0.2,
+        speed: Math.random() * 0.015 + 0.004
+      }));
+    }
+    window.addEventListener('resize', resize);
+    resize();
+    function animateStars() {
+      ctx.clearRect(0, 0, width, height);
+      for (const s of stars) {
+        s.alpha += s.speed;
+        if (s.alpha > 0.9 || s.alpha < 0.15) s.speed *= -1;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(254, 240, 138, ${s.alpha})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(animateStars);
+    }
+    animateStars();
+
+    // SVG Icons nét mảnh dùng chung
+    const icons = {
+      star: `<svg class="w-5 h-5 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`,
+      folder: `<svg class="w-4 h-4 text-amber-300/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`,
+      search: `<svg class="w-4 h-4 text-amber-300/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+      cpu: `<svg class="w-4 h-4 text-amber-300/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>`,
+      users: `<svg class="w-4 h-4 text-amber-300/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>`,
+      pen: `<svg class="w-4 h-4 text-amber-300/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>`,
+      shield: `<svg class="w-4 h-4 text-amber-300/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+      book: `<svg class="w-4 h-4 text-amber-300/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`
+    };
+
+    // Learning Map chuẩn 7 mục như ảnh mẫu
+    const learningMapItems = [
+      { title: "Quản lý dữ liệu", desc: "Máy tính, tệp và thư mục", icon: icons.folder, targetId: 1 },
+      { title: "Khai thác thông tin", desc: "Tìm kiếm & đánh giá dữ liệu", icon: icons.search, targetId: 2 },
+      { title: "Tư duy AI", desc: "Prompt engineering hiệu quả", icon: icons.cpu, targetId: 3 },
+      { title: "Hợp tác trực tuyến", desc: "Làm việc nhóm trong môi trường số", icon: icons.users, targetId: 4 },
+      { title: "Sáng tạo nội dung", desc: "Tạo sản phẩm số với AI", icon: icons.pen, targetId: 5 },
+      { title: "Liêm chính học thuật", desc: "An toàn số & AI có trách nhiệm", icon: icons.shield, targetId: 6 },
+      { title: "AI trong học tập", desc: "Ứng dụng AI có chọn lọc và trách nhiệm", icon: icons.book, targetId: 6 }
+    ];
+
+    const assignments = [
+      {
+        id: 1,
+        code: "Bài 1 • Mục 1.4",
+        shortTitle: "Bài 1",
+        title: "Máy tính và các thiết bị ngoại vi",
+        goal: "Thao tác cơ bản với tệp tin và thư mục: thiết lập cấu trúc thư mục tối ưu và quy tắc đặt tên tệp.",
+        process: "Thực hiện 12 bước thao tác tệp và thư mục trên File Explorer (Windows): tạo thư mục gốc, đổi tên tệp GhiChu.txt thành GhiChuQuanTrong.txt, tạo thư mục con Tailieu, sao chép, di chuyển, xóa vào Recycle Bin, xóa vĩnh viễn và khôi phục tệp.",
+        result: "Báo cáo PDF gồm 12 bước hướng dẫn chi tiết kèm ảnh chụp màn hình minh họa từng thao tác.",
+        tags: ["File Explorer", "Windows", "Quản lý tệp"],
+        pdfUrl: "portfolio/bai 1.pdf"
+      },
+      {
+        id: 2,
+        code: "Bài 2 • Mục 2.4",
+        shortTitle: "Bài 2",
+        title: "Khai thác dữ liệu và thông tin",
+        goal: "Tìm kiếm học thuật bằng các toán tử nâng cao và thực hiện bảng đánh giá nguồn tin.",
+        process: "Chọn chủ đề \"Ứng dụng công nghệ chỉnh sửa gen CRISPR/Cas9 và AI trong cải tạo giống cây trồng\" (2018-2026). Thu thập tài liệu từ Google Scholar, NCBI, PubMed, Thư viện ĐHQGHN, FAO, GenBank và đánh giá theo 4 tiêu chí.",
+        result: "Báo cáo PDF tìm kiếm, bảng tổng hợp và xếp hạng độ tin cậy các nguồn tài liệu học thuật.",
+        tags: ["CRISPR/Cas9", "NCBI / PubMed", "Google Scholar"],
+        pdfUrl: "portfolio/bai 2.pdf"
+      },
+      {
+        id: 3,
+        code: "Bài 3 • Mục 3.4",
+        shortTitle: "Bài 3",
+        title: "Tổng quan về trí tuệ nhân tạo",
+        goal: "Viết prompt hiệu quả cho tác vụ học tập; so sánh prompt ban đầu, cải tiến và đầu ra từ AI.",
+        process: "Thử nghiệm 3 cấp độ prompt trên 3 tác vụ: tóm tắt bài báo biến đổi khí hậu ở Việt Nam, giải thích Generative AI bằng phép loại suy và tạo câu hỏi ôn tập Quang hợp theo thang Bloom.",
+        result: "Báo cáo PDF so sánh 3 phiên bản prompt kèm phân tích và 5 nguyên tắc viết prompt hiệu quả.",
+        tags: ["Prompt Engineering", "Generative AI", "Thang Bloom"],
+        pdfUrl: "portfolio/bai 3.pdf"
+      },
+      {
+        id: 4,
+        code: "Bài 4 • Mục 4.4",
+        shortTitle: "Bài 4",
+        title: "Giao tiếp và hợp tác trong môi trường số",
+        goal: "Sử dụng công cụ quản lý dự án nhóm và phối hợp làm việc trực tuyến.",
+        process: "Phối hợp dự án nhóm \"Tổ chức workshop kỹ năng mềm\" bằng Trello, Google Docs (Suggesting Mode & Comment) và Google Drive (cấu trúc thư mục, phân quyền Editor/Viewer).",
+        result: "Báo cáo PDF cá nhân kèm minh chứng sử dụng bộ 3 công cụ làm việc nhóm trực tuyến.",
+        tags: ["Trello", "Google Docs", "Google Drive"],
+        pdfUrl: "portfolio/bai 4.pdf"
+      },
+      {
+        id: 5,
+        code: "Bài 5 • Mục 5.4",
+        shortTitle: "Bài 5",
+        title: "Sáng tạo nội dung số",
+        goal: "Sử dụng AI tạo sinh để hỗ trợ sáng tạo sản phẩm nội dung số hoàn thiện.",
+        process: "Xây dựng bài thuyết trình 8 slides \"Lá chắn số\" bằng Google Gemini, Microsoft Designer (DALL-E 3) và Canva AI. Đóng góp cá nhân ~65%, AI ~35%.",
+        result: "Báo cáo PDF ghi lại quá trình nâng cấp từ V1, V2 đến bản Final 8 slides.",
+        tags: ["Google Gemini", "DALL-E 3", "Canva AI"],
+        pdfUrl: "portfolio/bai 5.pdf"
+      },
+      {
+        id: 6,
+        code: "Bài 6 • Mục 6.4",
+        shortTitle: "Bài 6",
+        title: "An toàn và liêm chính học thuật trong môi trường số",
+        goal: "Xây dựng bộ nguyên tắc cá nhân về sử dụng AI có trách nhiệm trong học tập và nghiên cứu.",
+        process: "So sánh chính sách AI học thuật giữa VNU với HUST, NEU, FPT; viết tiểu luận ngắn (~1.000 từ) có kiểm chứng nguồn gốc (Risko & Gilbert, 2016) và rút ra 7 nguyên tắc cá nhân.",
+        result: "Báo cáo PDF gồm bộ 7 nguyên tắc, tuyên bố minh bạch, trích dẫn APA 7th và infographic.",
+        tags: ["Đạo đức AI", "VNU Policy", "APA 7th"],
+        pdfUrl: "portfolio/bai 6.pdf"
+      }
+    ];
+
+    let activeAssignmentId = 1;
+
+    function switchSection(sectionId) {
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`section-${sectionId}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`nav-${sectionId}`).classList.add('active');
+    }
+
+    function openAssignmentFromMap(id) {
+      activeAssignmentId = id;
+      switchSection('assignments');
+      renderAssignments();
+    }
+
+    function renderLearningMap() {
+      const grid = document.getElementById('learning-map-grid');
+      grid.innerHTML = learningMapItems.map(item => `
+        <button onclick="openAssignmentFromMap(${item.targetId})"
+          class="flex items-center justify-between gap-4 py-3.5 px-2 border-b border-amber-300/15 hover:bg-white/5 transition text-left w-full group">
+          <div class="flex items-start gap-3">
+            ${icons.star}
+            <div>
+              <p class="font-display font-medium text-white text-sm group-hover:text-amber-300 transition">${item.title}</p>
+              <p class="text-xs text-slate-400 mt-0.5">${item.desc}</p>
+            </div>
+          </div>
+          ${item.icon}
+        </button>
+      `).join('');
+    }
+
+    function renderAssignments() {
+      document.getElementById('assignment-tabs').innerHTML = assignments.map(item => `
+        <button onclick="selectAssignment(${item.id})"
+          class="tab-btn px-4 py-1.5 rounded-lg text-sm transition ${item.id === activeAssignmentId ? 'active' : 'bg-white/10 text-slate-200 hover:bg-white/20'}">
+          ${item.shortTitle}
+        </button>
+      `).join('');
+
+      const c = assignments.find(a => a.id === activeAssignmentId);
+      document.getElementById('assignment-content').innerHTML = `
+        <div class="space-y-4 fade-in">
+          <span class="inline-block px-3 py-1 rounded bg-[#0a224d] text-amber-300 text-xs font-semibold">${c.code}</span>
+          <h3 class="font-display text-2xl md:text-3xl font-bold text-[#061838]">${c.title}</h3>
+          <div class="flex flex-wrap gap-2">
+            ${c.tags.map(t => `<span class="px-2.5 py-0.5 rounded-full border border-slate-300 bg-white text-slate-700 text-xs">${t}</span>`).join('')}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            <div class="bg-white/70 rounded-xl p-4 border border-amber-200">
+              <p class="text-xs font-bold uppercase text-amber-700 mb-1">Mục tiêu</p>
+              <p class="text-sm text-slate-700 leading-relaxed">${c.goal}</p>
+            </div>
+            <div class="bg-white/70 rounded-xl p-4 border border-amber-200">
+              <p class="text-xs font-bold uppercase text-sky-800 mb-1">Quá trình thực hiện</p>
+              <p class="text-sm text-slate-700 leading-relaxed">${c.process}</p>
+            </div>
+            <div class="bg-white/70 rounded-xl p-4 border border-amber-200">
+              <p class="text-xs font-bold uppercase text-emerald-700 mb-1">Kết quả</p>
+              <p class="text-sm text-slate-700 leading-relaxed">${c.result}</p>
+            </div>
+          </div>
+          <div class="pt-2">
+            <button onclick="openModal('${c.code}: ${c.title}', '${c.pdfUrl}')"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#061838] hover:bg-amber-400 hover:text-[#061838] text-amber-300 font-semibold text-sm transition">
+              Xem báo cáo PDF
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectAssignment(id) {
+      activeAssignmentId = id;
+      renderAssignments();
+    }
+
+    function renderEvidenceTable() {
+      document.getElementById('evidence-tbody').innerHTML = assignments.map(item => `
+        <tr class="hover:bg-[#f2e8cc]/60 transition">
+          <td class="px-5 py-4 font-semibold text-[#061838]">
+            ${item.shortTitle}: ${item.title}
+            <span class="block text-[11px] font-normal text-slate-500 mt-0.5">${item.code}</span>
+          </td>
+          <td class="px-5 py-4 text-slate-700 max-w-xs">${item.goal}</td>
+          <td class="px-5 py-4">
+            <div class="flex flex-wrap gap-1.5">
+              ${item.tags.map(t => `<span class="px-2 py-0.5 rounded-full border border-amber-300 bg-white text-slate-700 text-[11px]">${t}</span>`).join('')}
+            </div>
+          </td>
+          <td class="px-5 py-4 text-center">
+            <button onclick="openModal('${item.code}: ${item.title}', '${item.pdfUrl}')"
+              class="px-3 py-1 rounded-full border border-slate-400 bg-white hover:bg-[#061838] hover:text-amber-300 text-xs font-semibold transition">
+              Xem
+            </button>
+          </td>
+          <td class="px-5 py-4 text-center">
+            <span class="inline-flex items-center gap-1 text-emerald-700 font-semibold text-xs">● Đã nộp</span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openModal(title, url) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-iframe').src = url;
+      document.getElementById('modal-open-tab').href = url;
+      const modal = document.getElementById('pdf-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-iframe').src = "";
+      const modal = document.getElementById('pdf-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    renderLearningMap();
+    renderAssignments();
+    renderEvidenceTable();
+  </script>
+</body>
+</html>
